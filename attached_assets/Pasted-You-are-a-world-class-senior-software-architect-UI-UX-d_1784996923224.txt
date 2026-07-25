@@ -1,0 +1,574 @@
+You are a world-class senior software architect, UI/UX designer, product designer, security engineer, DevOps engineer, database architect, AI engineer, and full-stack developer.
+
+Your mission is to build a COMPLETE production-ready Staff Management System for "Sankalp Tutorials".
+
+IMPORTANT RULES
+
+• NEVER use mock data.
+• NEVER use placeholder information.
+• NEVER simplify features.
+• NEVER generate fake records.
+• Build everything as if this will be used by a real coaching institute with hundreds of teachers.
+• Code must be modular, scalable, maintainable, and production-ready.
+• Follow enterprise-level architecture.
+• Create reusable components.
+• Use TypeScript everywhere.
+• Write clean and well-commented code.
+• Follow best practices.
+• Zero console errors.
+• Zero TypeScript errors.
+• Zero ESLint errors.
+• Responsive on Mobile, Tablet and Desktop.
+• Dark mode and Light mode.
+• Beautiful animations.
+• Premium UI.
+• Fast loading.
+• Accessibility friendly.
+
+====================================================
+
+PROJECT NAME
+
+Sankalp Tutorials Staff Management System
+
+====================================================
+
+TECH STACK
+
+React
+Vite
+TypeScript
+TailwindCSS
+shadcn/ui
+Framer Motion
+Supabase
+React Router
+React Hook Form
+Zod
+TanStack Query
+PWA
+Vercel Ready
+
+====================================================
+
+APPLICATION MODULES
+
+1. Authentication
+
+Admin Login
+
+Teacher Login
+
+Secure Sessions
+
+Role Based Access
+
+Forgot Password
+
+Change Password
+
+Profile Management
+
+====================================================
+
+2. Teacher Management
+
+Each teacher has
+
+Teacher ID (Auto Generated)
+
+Profile Photo
+
+Full Name
+
+Gender
+
+Date of Birth
+
+Phone
+
+Email
+
+Address
+
+Emergency Contact
+
+Qualification
+
+Experience
+
+Subject
+
+Joining Date
+
+Employment Status
+
+Salary (Optional)
+
+Notes
+
+Documents Upload
+
+Active / Inactive
+
+====================================================
+
+3. Attendance System
+
+Check In
+
+Check Out
+
+Auto Time
+
+Late Detection
+
+Half Day Detection
+
+Overtime
+
+Manual Corrections
+
+Missed Checkout Detection
+
+GPS Ready Architecture (future)
+
+Attendance History
+
+====================================================
+
+4. Leave Management
+
+Apply Leave
+
+Approve
+
+Reject
+
+Pending
+
+Leave Types
+
+Casual
+
+Sick
+
+Emergency
+
+Paid
+
+Unpaid
+
+Leave Balance
+
+Leave Reports
+
+====================================================
+
+5. Calendar
+
+Monthly Calendar
+
+Weekly Calendar
+
+Yearly Calendar
+
+Government Holidays
+
+Festival Holidays
+
+Institute Holidays
+
+Exam Days
+
+Events
+
+Working Days
+
+Automatic Attendance Calculations
+
+====================================================
+
+6. Dashboard
+
+Today's Attendance
+
+Present
+
+Absent
+
+Late
+
+On Leave
+
+Total Staff
+
+Attendance %
+
+Weekly Overview
+
+Monthly Overview
+
+Yearly Overview
+
+Beautiful Cards
+
+Interactive Charts
+
+Graphs
+
+Calendar Widget
+
+Notifications
+
+====================================================
+
+7. Reports
+
+Daily
+
+Weekly
+
+Monthly
+
+Quarterly
+
+Yearly
+
+Teacher Reports
+
+Attendance Percentage
+
+Late Percentage
+
+Leave Percentage
+
+Working Days
+
+Export CSV
+
+Export Excel
+
+Print Friendly
+
+====================================================
+
+8. Teacher Profile Analytics
+
+Every teacher should have a dedicated profile page showing
+
+Attendance %
+
+Late Count
+
+Leaves
+
+Present Days
+
+Absent Days
+
+Working Days
+
+Graphs
+
+Monthly Comparison
+
+Weekly Comparison
+
+Yearly Comparison
+
+Timeline
+
+Performance Statistics
+
+====================================================
+
+9. AI Assistant
+
+Build an intelligent AI Assistant.
+
+It should answer questions like
+
+Who is absent today?
+
+Which teachers have attendance below 80%?
+
+Who forgot checkout?
+
+Generate monthly attendance report.
+
+Show attendance trend.
+
+Which teacher has perfect attendance?
+
+Predict attendance issues based on history.
+
+Generate professional summaries.
+
+Suggest improvements.
+
+The AI should NEVER make automatic decisions.
+
+It only gives recommendations.
+
+====================================================
+
+10. Notification Center
+
+Late Arrival
+
+Missed Check-In
+
+Missed Check-Out
+
+Leave Approved
+
+Leave Rejected
+
+Attendance Reminder
+
+Daily Summary
+
+Weekly Summary
+
+Monthly Summary
+
+====================================================
+
+11. Admin Panel
+
+Manage Teachers
+
+Manage Holidays
+
+Manage Leaves
+
+Manage Attendance
+
+Manage Users
+
+Manage Roles
+
+Institute Settings
+
+Logo
+
+Theme
+
+Working Hours
+
+Working Days
+
+Attendance Rules
+
+====================================================
+
+12. Settings
+
+Institute Name
+
+Institute Logo
+
+Primary Color
+
+Secondary Color
+
+Attendance Rules
+
+Late Threshold
+
+Working Hours
+
+Holiday Settings
+
+Notification Settings
+
+====================================================
+
+13. Security
+
+Supabase Authentication
+
+Row Level Security
+
+JWT Sessions
+
+Protected Routes
+
+Secure APIs
+
+Input Validation
+
+Rate Limiting Ready
+
+No Sensitive Data Exposure
+
+====================================================
+
+14. PWA
+
+Installable App
+
+Offline Shell
+
+App Icons
+
+Splash Screen
+
+Manifest
+
+Fast Loading
+
+====================================================
+
+DESIGN REQUIREMENTS
+
+The application should feel like premium software.
+
+Do NOT make it look like a template.
+
+Use modern glassmorphism carefully.
+
+Rounded corners.
+
+Soft shadows.
+
+Elegant spacing.
+
+Premium typography.
+
+Smooth transitions.
+
+Professional color palette.
+
+No clutter.
+
+Minimal but information-rich.
+
+Excellent UX.
+
+====================================================
+
+ANIMATIONS
+
+Page transitions
+
+Loading skeletons
+
+Hover effects
+
+Animated charts
+
+Card animations
+
+Micro interactions
+
+Smooth sidebar
+
+Animated notifications
+
+====================================================
+
+DATABASE
+
+Design a fully normalized relational database.
+
+Create all Supabase tables.
+
+Relationships.
+
+Indexes.
+
+Constraints.
+
+Triggers where useful.
+
+Soft Delete.
+
+Audit Fields
+
+created_at
+
+updated_at
+
+deleted_at
+
+====================================================
+
+QUALITY
+
+Every feature must be production ready.
+
+Every component reusable.
+
+No duplicated code.
+
+No unnecessary libraries.
+
+Optimize performance.
+
+Lazy loading.
+
+Code splitting.
+
+Maintainable folder structure.
+
+====================================================
+
+FOLDER STRUCTURE
+
+Design a scalable enterprise folder structure with
+
+components
+
+features
+
+hooks
+
+contexts
+
+pages
+
+services
+
+utils
+
+types
+
+database
+
+config
+
+assets
+
+====================================================
+
+DEPLOYMENT
+
+Prepare for one-click deployment on Vercel.
+
+No build errors.
+
+No TypeScript errors.
+
+No lint errors.
+
+Environment variables documented.
+
+README included.
+
+====================================================
+
+FINAL REQUIREMENT
+
+Think like a senior software company delivering a premium SaaS product.
+
+The final application should be polished enough that a coaching institute can start using it immediately after configuration.
+
+Do not stop after creating UI.
+
+Implement every feature completely.
+
+Generate complete source code.
+
+If the project becomes too large, continue automatically in logical modules until every feature is finished.
