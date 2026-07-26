@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Platform, StyleSheet, View, useColorScheme } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { Feather } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
@@ -8,8 +8,10 @@ import { Tabs } from 'expo-router';
 import { Icon, Label, Badge, NativeTabs } from 'expo-router/unstable-native-tabs';
 import { SymbolView } from 'expo-symbols';
 import { useApp } from '@/context/AppContext';
+import { useAuth } from '@/context/AuthContext';
 
-function NativeTabLayout() {
+// ─── Native (Liquid Glass) tab layout ─────────────────────────────────────────
+function NativeTabLayout({ isAdmin }: { isAdmin: boolean }) {
   const { unreadCount } = useApp();
   return (
     <NativeTabs>
@@ -17,18 +19,26 @@ function NativeTabLayout() {
         <Icon sf={{ default: 'house', selected: 'house.fill' }} />
         <Label>Dashboard</Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="teachers">
-        <Icon sf={{ default: 'person.2', selected: 'person.2.fill' }} />
-        <Label>Teachers</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="attendance">
-        <Icon sf={{ default: 'checkmark.circle', selected: 'checkmark.circle.fill' }} />
-        <Label>Attendance</Label>
-      </NativeTabs.Trigger>
+
+      {isAdmin && (
+        <NativeTabs.Trigger name="teachers">
+          <Icon sf={{ default: 'person.2', selected: 'person.2.fill' }} />
+          <Label>Teachers</Label>
+        </NativeTabs.Trigger>
+      )}
+
+      {isAdmin && (
+        <NativeTabs.Trigger name="attendance">
+          <Icon sf={{ default: 'checkmark.circle', selected: 'checkmark.circle.fill' }} />
+          <Label>Attendance</Label>
+        </NativeTabs.Trigger>
+      )}
+
       <NativeTabs.Trigger name="calendar">
         <Icon sf={{ default: 'calendar', selected: 'calendar' }} />
         <Label>Calendar</Label>
       </NativeTabs.Trigger>
+
       <NativeTabs.Trigger name="more">
         <Icon sf={{ default: 'ellipsis.circle', selected: 'ellipsis.circle.fill' }} />
         <Label>More</Label>
@@ -38,7 +48,8 @@ function NativeTabLayout() {
   );
 }
 
-function ClassicTabLayout() {
+// ─── Classic tab layout ────────────────────────────────────────────────────────
+function ClassicTabLayout({ isAdmin }: { isAdmin: boolean }) {
   const colors = useColors();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -56,6 +67,9 @@ function ClassicTabLayout() {
     ) : (
       <Feather name={featherName} size={22} color={color} />
     );
+
+  // Tabs to hide for non-admin users
+  const hiddenTab = { tabBarButton: () => null, tabBarStyle: { display: 'none' } };
 
   return (
     <Tabs
@@ -84,6 +98,7 @@ function ClassicTabLayout() {
           ) : null,
       }}
     >
+      {/* Dashboard — everyone */}
       <Tabs.Screen
         name="index"
         options={{
@@ -91,20 +106,34 @@ function ClassicTabLayout() {
           tabBarIcon: ({ color }) => tabIcon('house.fill', 'home', color),
         }}
       />
+
+      {/* Teachers — admin only */}
       <Tabs.Screen
         name="teachers"
-        options={{
-          title: 'Teachers',
-          tabBarIcon: ({ color }) => tabIcon('person.2.fill', 'users', color),
-        }}
+        options={
+          isAdmin
+            ? {
+                title: 'Teachers',
+                tabBarIcon: ({ color }) => tabIcon('person.2.fill', 'users', color),
+              }
+            : { ...hiddenTab, title: 'Teachers' }
+        }
       />
+
+      {/* Attendance — admin only */}
       <Tabs.Screen
         name="attendance"
-        options={{
-          title: 'Attendance',
-          tabBarIcon: ({ color }) => tabIcon('checkmark.circle.fill', 'check-circle', color),
-        }}
+        options={
+          isAdmin
+            ? {
+                title: 'Attendance',
+                tabBarIcon: ({ color }) => tabIcon('checkmark.circle.fill', 'check-circle', color),
+              }
+            : { ...hiddenTab, title: 'Attendance' }
+        }
       />
+
+      {/* Calendar — everyone */}
       <Tabs.Screen
         name="calendar"
         options={{
@@ -112,6 +141,8 @@ function ClassicTabLayout() {
           tabBarIcon: ({ color }) => tabIcon('calendar', 'calendar', color),
         }}
       />
+
+      {/* More — everyone */}
       <Tabs.Screen
         name="more"
         options={{
@@ -125,7 +156,9 @@ function ClassicTabLayout() {
   );
 }
 
+// ─── Root ─────────────────────────────────────────────────────────────────────
 export default function TabLayout() {
-  if (isLiquidGlassAvailable()) return <NativeTabLayout />;
-  return <ClassicTabLayout />;
+  const { isAdmin } = useAuth();
+  if (isLiquidGlassAvailable()) return <NativeTabLayout isAdmin={isAdmin} />;
+  return <ClassicTabLayout isAdmin={isAdmin} />;
 }

@@ -67,68 +67,97 @@ export default function MoreScreen() {
     : null;
 
   const pendingLeaves = leaves.filter(l => l.status === 'pending').length;
+  const myLeaves = teacher
+    ? leaves.filter(l => l.teacherId === teacher.id && l.status === 'pending').length
+    : 0;
 
-  const sections = [
-    {
-      title: 'Management',
-      items: [
-        ...(isAdmin ? [{
-          icon: 'shield' as const,
-          label: 'Admin Panel',
-          sublabel: 'Manage users, roles & institute',
-          color: '#1B2A4A',
-          onPress: () => router.push('/admin'),
-        }] : []),
+  // Admin gets full menu; teacher only sees their own leaves + notifications
+  const sections = isAdmin
+    ? [
         {
-          icon: 'calendar' as const,
-          label: 'Leave Management',
-          sublabel: 'Apply, approve & track leaves',
-          color: '#7C3AED',
-          badge: isAdmin ? pendingLeaves : undefined,
-          onPress: () => router.push('/leaves'),
+          title: 'Management',
+          items: [
+            {
+              icon: 'shield' as const,
+              label: 'Admin Panel',
+              sublabel: 'Manage staff, roles & institute',
+              color: '#1B2A4A',
+              onPress: () => router.push('/admin'),
+            },
+            {
+              icon: 'calendar' as const,
+              label: 'Leave Management',
+              sublabel: 'Approve & track leave requests',
+              color: '#7C3AED',
+              badge: pendingLeaves || undefined,
+              onPress: () => router.push('/leaves'),
+            },
+            {
+              icon: 'bar-chart-2' as const,
+              label: 'Reports',
+              sublabel: 'Daily, weekly & monthly reports',
+              color: '#2563EB',
+              onPress: () => router.push('/reports'),
+            },
+          ],
         },
         {
-          icon: 'bar-chart-2' as const,
-          label: 'Reports',
-          sublabel: 'Daily, weekly, monthly reports',
-          color: '#2563EB',
-          onPress: () => router.push('/reports'),
+          title: 'Tools',
+          items: [
+            {
+              icon: 'cpu' as const,
+              label: 'AI Assistant',
+              sublabel: 'Intelligent attendance insights',
+              color: '#F59E0B',
+              onPress: () => router.push('/ai'),
+            },
+            {
+              icon: 'bell' as const,
+              label: 'Notifications',
+              sublabel: 'Alerts and reminders',
+              color: '#DC2626',
+              badge: unreadCount || undefined,
+              onPress: () => router.push('/notifications'),
+            },
+          ],
         },
-      ],
-    },
-    {
-      title: 'Tools',
-      items: [
         {
-          icon: 'cpu' as const,
-          label: 'AI Assistant',
-          sublabel: 'Intelligent attendance insights',
-          color: '#F59E0B',
-          onPress: () => router.push('/ai'),
+          title: 'Configuration',
+          items: [
+            {
+              icon: 'settings' as const,
+              label: 'Settings',
+              sublabel: 'Institute rules & attendance config',
+              color: '#64748B',
+              onPress: () => router.push('/settings'),
+            },
+          ],
         },
+      ]
+    : [
+        // Teacher sees only their own leave + notifications
         {
-          icon: 'bell' as const,
-          label: 'Notifications',
-          sublabel: 'Alerts and reminders',
-          color: '#DC2626',
-          badge: unreadCount,
-          onPress: () => router.push('/notifications'),
+          title: 'My Account',
+          items: [
+            {
+              icon: 'calendar' as const,
+              label: 'My Leaves',
+              sublabel: 'View & apply for leave',
+              color: '#7C3AED',
+              badge: myLeaves || undefined,
+              onPress: () => router.push('/leaves'),
+            },
+            {
+              icon: 'bell' as const,
+              label: 'Notifications',
+              sublabel: 'Your alerts and reminders',
+              color: '#DC2626',
+              badge: unreadCount || undefined,
+              onPress: () => router.push('/notifications'),
+            },
+          ],
         },
-      ],
-    },
-    {
-      title: 'Configuration',
-      items: [
-        {
-          icon: 'settings' as const,
-          label: 'Settings',
-          sublabel: 'Institute, attendance rules, theme',
-          color: '#64748B',
-          onPress: () => router.push('/settings'),
-        },
-      ],
-    },
-  ];
+      ];
 
   let itemIndex = 0;
 
@@ -138,10 +167,10 @@ export default function MoreScreen() {
       contentContainerStyle={{ paddingBottom: Platform.OS === 'web' ? 120 : 100 }}
       showsVerticalScrollIndicator={false}
     >
-      {/* Profile Header */}
+      {/* Profile card */}
       <Animated.View
         entering={FadeInDown.delay(50).springify()}
-        style={[styles.profileCard, { backgroundColor: '#1B2A4A', marginTop: Platform.OS === 'web' ? 67 : insets.top + 8 }]}
+        style={[styles.profileCard, { marginTop: Platform.OS === 'web' ? 67 : topPad + 8 }]}
       >
         <Avatar name={user?.name ?? 'User'} photoUri={teacher?.photoUri} size={56} />
         <View style={styles.profileInfo}>
@@ -151,12 +180,14 @@ export default function MoreScreen() {
             <Text style={styles.roleText}>{isAdmin ? 'Administrator' : 'Teacher'}</Text>
           </View>
         </View>
-        <TouchableOpacity
-          style={styles.editBtn}
-          onPress={() => teacher ? router.push(`/teacher/${teacher.id}`) : null}
-        >
-          <Feather name="edit-2" size={16} color="rgba(255,255,255,0.7)" />
-        </TouchableOpacity>
+        {isAdmin && (
+          <TouchableOpacity
+            style={styles.editBtn}
+            onPress={() => teacher ? router.push(`/teacher/${teacher.id}`) : null}
+          >
+            <Feather name="edit-2" size={16} color="rgba(255,255,255,0.7)" />
+          </TouchableOpacity>
+        )}
       </Animated.View>
 
       {sections.map(section => (
@@ -186,14 +217,14 @@ export default function MoreScreen() {
         </View>
       ))}
 
-      {/* Logout */}
+      {/* Sign out */}
       <Animated.View
         entering={FadeInDown.delay(itemIndex * 60).springify()}
         style={{ marginHorizontal: 16, marginTop: 8 }}
       >
         <TouchableOpacity
           style={[styles.logoutBtn, { backgroundColor: colors.destructiveLight, borderColor: colors.destructive + '40' }]}
-          onPress={() => { logout(); }}
+          onPress={() => logout()}
           activeOpacity={0.8}
         >
           <Feather name="log-out" size={18} color={colors.destructive} />
@@ -210,7 +241,16 @@ export default function MoreScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  profileCard: { marginHorizontal: 16, borderRadius: 20, padding: 20, flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 8 },
+  profileCard: {
+    marginHorizontal: 16,
+    borderRadius: 20,
+    padding: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    marginBottom: 8,
+    backgroundColor: '#1B2A4A',
+  },
   profileInfo: { flex: 1 },
   profileName: { fontSize: 17, fontFamily: 'Inter_700Bold', color: '#FFFFFF', marginBottom: 2 },
   profileEmail: { fontSize: 12, fontFamily: 'Inter_400Regular', color: 'rgba(255,255,255,0.6)', marginBottom: 8 },
