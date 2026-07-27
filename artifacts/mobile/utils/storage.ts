@@ -6,20 +6,21 @@ import {
   Holiday,
   AppNotification,
   InstituteSettings,
-  AuthUser,
+  StoredUser,
 } from '@/types';
 import { today } from './helpers';
 
 // ─── Keys ─────────────────────────────────────────────────────────────────────
 const KEYS = {
-  AUTH_USER: '@sankalp/auth_user',
-  TEACHERS: '@sankalp/teachers',
-  ATTENDANCE: '@sankalp/attendance',
-  LEAVES: '@sankalp/leaves',
-  HOLIDAYS: '@sankalp/holidays',
+  AUTH_USER:     '@sankalp/auth_user',
+  USERS:         '@sankalp/users',          // registered accounts
+  TEACHERS:      '@sankalp/teachers',
+  ATTENDANCE:    '@sankalp/attendance',
+  LEAVES:        '@sankalp/leaves',
+  HOLIDAYS:      '@sankalp/holidays',
   NOTIFICATIONS: '@sankalp/notifications',
-  SETTINGS: '@sankalp/settings',
-  SEEDED: '@sankalp/seeded_v2', // bumped to wipe old mock data
+  SETTINGS:      '@sankalp/settings',
+  INIT:          '@sankalp/init_v3',        // bumped → wipes all previous mock data
 };
 
 // ─── Generic helpers ──────────────────────────────────────────────────────────
@@ -36,7 +37,42 @@ async function setItem<T>(key: string, value: T): Promise<void> {
   await AsyncStorage.setItem(key, JSON.stringify(value));
 }
 
-// ─── Auth ─────────────────────────────────────────────────────────────────────
+// ─── Password hash (deterministic, no external deps) ──────────────────────────
+export function hashPassword(password: string): string {
+  const salted = `sk::${password}::2024`;
+  let h = 5381;
+  for (let i = 0; i < salted.length; i++) {
+    h = Math.imul((h << 5) + h, 1) ^ salted.charCodeAt(i);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+// ─── Accounts (registered users) ─────────────────────────────────────────────
+export const userStorage = {
+  getAll: async (): Promise<StoredUser[]> =>
+    (await getItem<StoredUser[]>(KEYS.USERS)) ?? [],
+  save: async (users: StoredUser[]): Promise<void> => setItem(KEYS.USERS, users),
+  add: async (user: StoredUser): Promise<void> => {
+    const all = await userStorage.getAll();
+    await userStorage.save([...all, user]);
+  },
+  findByEmail: async (email: string): Promise<StoredUser | null> => {
+    const all = await userStorage.getAll();
+    return all.find(u => u.email.toLowerCase() === email.toLowerCase()) ?? null;
+  },
+  update: async (updated: StoredUser): Promise<void> => {
+    const all = await userStorage.getAll();
+    await userStorage.save(all.map(u => (u.id === updated.id ? updated : u)));
+  },
+  count: async (): Promise<number> => {
+    const all = await userStorage.getAll();
+    return all.length;
+  },
+};
+
+// ─── Auth session ─────────────────────────────────────────────────────────────
+import { AuthUser } from '@/types';
+
 export const authStorage = {
   get: () => getItem<AuthUser>(KEYS.AUTH_USER),
   set: (user: AuthUser) => setItem(KEYS.AUTH_USER, user),
@@ -144,7 +180,7 @@ const DEFAULT_SETTINGS: InstituteSettings = {
   workEndTime: '17:00',
   lateThresholdMinutes: 15,
   halfDayThresholdHours: 4,
-  workingDays: [1, 2, 3, 4, 5, 6], // Mon–Sat
+  workingDays: [1, 2, 3, 4, 5, 6],
 };
 
 export const settingsStorage = {
@@ -153,33 +189,27 @@ export const settingsStorage = {
   set: async (settings: InstituteSettings): Promise<void> => setItem(KEYS.SETTINGS, settings),
 };
 
-// ─── Initialise ───────────────────────────────────────────────────────────────
-// Clears any old mock/seed data and starts with a clean slate.
-// Re-runs whenever the SEEDED key version is bumped.
-export async function seedDataIfNeeded(): Promise<void> {
-  const initialised = await AsyncStorage.getItem(KEYS.SEEDED);
-  if (initialised) return;
+// ─── One-time init: wipe old data, set up defaults ────────────────────────────
+export async function initAppIfNeeded(): Promise<void> {
+  const done = await AsyncStorage.getItem(KEYS.INIT);
+  if (done) return;
 
-  // Wipe any stale data from previous versions
-  await teacherStorage.save([]);
-  await attendanceStorage.save([]);
-  await leaveStorage.save([]);
-  await holidayStorage.save([]);
-  await notificationStorage.save([]);
+  // Clear everything from previous versions
+  await AsyncStorage.multiRemove([
+    '@sankalp/auth_user',
+    '@sankalp/teachers',
+    '@sankalp/attendance',
+    '@sankalp/leaves',
+    '@sankalp/holidays',
+    '@sankalp/notifications',
+    '@sankalp/settings',
+    '@sankalp/seeded',
+    '@sankalp/seeded_v2',
+    '@sankalp/users',
+  ]);
 
-  // Apply default settings (no-op if already set)
-  const existing = await getItem<InstituteSettings>(KEYS.SETTINGS);
-  if (!existing) {
-    await settingsStorage.set({
-      name: 'Sankalp Tutorials',
-      workStartTime: '09:00',
-      workEndTime: '17:00',
-      lateThresholdMinutes: 15,
-      halfDayThresholdHours: 4,
-      workingDays: [1, 2, 3, 4, 5, 6],
-    });
-  }
+  // Set default settings
+  await settingsStorage.set(DEFAULT_SETTINGS);
 
-  await AsyncStorage.setItem(KEYS.SEEDED, 'true');
+  await AsyncStorage.setItem(KEYS.INIT, 'true');
 }
-

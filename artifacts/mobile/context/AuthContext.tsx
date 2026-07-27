@@ -1,31 +1,15 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { authStorage } from '@/utils/storage';
-import { AuthUser } from '@/types';
-
-// ─── Demo Credentials ─────────────────────────────────────────────────────────
-const DEMO_USERS: (AuthUser & { password: string })[] = [
-  {
-    id: 'admin-001',
-    role: 'admin',
-    name: 'Admin User',
-    email: 'admin@sankalp.edu',
-    password: 'Admin@123',
-  },
-  {
-    id: 'teacher-001',
-    role: 'teacher',
-    name: 'Priya Sharma',
-    email: 'priya.sharma@sankalp.edu',
-    teacherId: 'ST-001',
-    password: 'Teacher@123',
-  },
-];
+import { authStorage, userStorage, hashPassword } from '@/utils/storage';
+import { AuthUser, StoredUser } from '@/types';
+import { generateId } from '@/utils/helpers';
 
 // ─── Context Types ────────────────────────────────────────────────────────────
 interface AuthContextType {
   user: AuthUser | null;
   isLoading: boolean;
+  hasAccounts: boolean; // false on first launch → go to signup
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  signup: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   isAdmin: boolean;
 }
@@ -36,23 +20,70 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasAccounts, setHasAccounts] = useState(false);
 
   useEffect(() => {
     (async () => {
-      const saved = await authStorage.get();
+      const [saved, count] = await Promise.all([
+        authStorage.get(),
+        userStorage.count(),
+      ]);
       setUser(saved);
+      setHasAccounts(count > 0);
       setIsLoading(false);
     })();
   }, []);
 
   const login = async (email: string, password: string) => {
-    const found = DEMO_USERS.find(
-      u => u.email.toLowerCase() === email.toLowerCase() && u.password === password,
-    );
+    const found = await userStorage.findByEmail(email.trim());
     if (!found) {
-      return { success: false, error: 'Invalid email or password' };
+      return { success: false, error: 'No account found with this email' };
     }
-    const { password: _pw, ...authUser } = found;
+    if (found.passwordHash !== hashPassword(password)) {
+      return { success: false, error: 'Incorrect password' };
+    }
+    const authUser: AuthUser = {
+      id: found.id,
+      role: found.role,
+      name: found.name,
+      email: found.email,
+      teacherId: found.teacherId,
+    };
+    await authStorage.set(authUser);
+    setUser(authUser);
+    return { success: true };
+  };
+
+  const signup = async (name: string, email: string, password: string) => {
+    const trimmedEmail = email.trim().toLowerCase();
+    const existing = await userStorage.findByEmail(trimmedEmail);
+    if (existing) {
+      return { success: false, error: 'An account with this email already exists' };
+    }
+
+    const count = await userStorage.count();
+    // First account ever created becomes the admin
+    const role: 'admin' | 'teacher' = count === 0 ? 'admin' : 'teacher';
+
+    const newUser: StoredUser = {
+      id: generateId(),
+      name: name.trim(),
+      email: trimmedEmail,
+      passwordHash: hashPassword(password),
+      role,
+      createdAt: new Date().toISOString(),
+    };
+
+    await userStorage.add(newUser);
+    setHasAccounts(true);
+
+    // Auto-login after signup
+    const authUser: AuthUser = {
+      id: newUser.id,
+      role: newUser.role,
+      name: newUser.name,
+      email: newUser.email,
+    };
     await authStorage.set(authUser);
     setUser(authUser);
     return { success: true };
@@ -65,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, isLoading, login, logout, isAdmin: user?.role === 'admin' }}
+      value={{ user, isLoading, hasAccounts, login, signup, logout, isAdmin: user?.role === 'admin' }}
     >
       {children}
     </AuthContext.Provider>

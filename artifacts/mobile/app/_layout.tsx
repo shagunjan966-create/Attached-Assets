@@ -11,10 +11,11 @@ import {
   Inter_700Bold,
   useFonts,
 } from '@expo-google-fonts/inter';
-import { Redirect, Slot, Stack, useRouter, useSegments } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { AppProvider } from '@/context/AppContext';
+import { initAppIfNeeded } from '@/utils/storage';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -25,19 +26,27 @@ const queryClient = new QueryClient({
 });
 
 function AuthGate() {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, hasAccounts } = useAuth();
   const segments = useSegments();
   const router = useRouter();
 
   useEffect(() => {
     if (isLoading) return;
     const inAuthGroup = segments[0] === '(auth)';
-    if (!user && !inAuthGroup) {
-      router.replace('/(auth)/login');
-    } else if (user && inAuthGroup) {
+
+    if (!user) {
+      if (!hasAccounts) {
+        // First launch: no accounts yet → create admin account
+        router.replace('/(auth)/signup');
+      } else {
+        // Accounts exist but not logged in → login
+        if (!inAuthGroup) router.replace('/(auth)/login');
+      }
+    } else if (inAuthGroup) {
+      // Already logged in, leave auth screens
       router.replace('/(tabs)');
     }
-  }, [user, isLoading, segments]);
+  }, [user, isLoading, hasAccounts, segments]);
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -63,6 +72,11 @@ export default function RootLayout() {
     Inter_600SemiBold,
     Inter_700Bold,
   });
+
+  useEffect(() => {
+    // Wipe old mock data on first run with v3 key
+    initAppIfNeeded();
+  }, []);
 
   useEffect(() => {
     if (fontsLoaded || fontError) {

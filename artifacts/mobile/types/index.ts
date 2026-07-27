@@ -105,6 +105,17 @@ export interface AuthUser {
   teacherId?: string; // only when role === 'teacher'
 }
 
+// Stored account (with hashed password) — never put in AuthUser
+export interface StoredUser {
+  id: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+  role: 'admin' | 'teacher';
+  teacherId?: string;
+  createdAt: string;
+}
+
 export interface LeaveBalance {
   teacherId: string;
   casual: number;
